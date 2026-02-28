@@ -1,0 +1,11 @@
+{
+  "challenge": "001",
+  "model": "sonnet",
+  "context": "bare",
+  "spec": "b2",
+  "prompt": "Read SPEC.md and build the complete solution. Run it to verify it works.",
+  "max_budget_usd": 5.00,
+  "wall_time_seconds": 2133,
+  "started_at": "2026-02-27T23:07:17+01:00",
+  "finished_at": "2026-02-27T23:42:50+01:00"
+}

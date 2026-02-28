@@ -1,0 +1,11 @@
+# Run artifacts (generated worktrees, potentially large)
+runs/
+
+# Session logs (large stream files) - keep scoring and findings in git
+sessions/*/*/logs/*.stream.jsonl
+sessions/*/*/logs/*.stderr.log
+sessions/*/*/logs/*.diff.txt
+sessions/*/*/logs/*.diff-stat.txt
+
+# Environment
+.env

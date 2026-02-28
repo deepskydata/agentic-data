@@ -1,0 +1,11 @@
+{
+  "challenge": "001",
+  "model": "opus",
+  "context": "bare",
+  "spec": "c",
+  "prompt": "Read SPEC.md and build the complete solution. Run it to verify it works.",
+  "max_budget_usd": 5.00,
+  "wall_time_seconds": 613,
+  "started_at": "2026-02-27T12:18:20+01:00",
+  "finished_at": "2026-02-27T12:28:33+01:00"
+}

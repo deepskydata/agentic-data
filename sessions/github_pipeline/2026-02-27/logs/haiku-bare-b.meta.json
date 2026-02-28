@@ -1,0 +1,11 @@
+{
+  "challenge": "001",
+  "model": "haiku",
+  "context": "bare",
+  "spec": "b",
+  "prompt": "Read SPEC.md and build the complete solution. Run it to verify it works.",
+  "max_budget_usd": 5.00,
+  "wall_time_seconds": 946,
+  "started_at": "2026-02-27T10:45:04+01:00",
+  "finished_at": "2026-02-27T11:00:50+01:00"
+}
