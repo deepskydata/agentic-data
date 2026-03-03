@@ -1,0 +1,52 @@
+id = "M001-E002"
+parent = "M001"
+title = "Build generic pre-check script with deterministic scoring"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E001"]
+
+[outcome]
+description = """
+A generic pre-check script (scripts/pre-check-generic.sh) that runs automated \
+quality tools on any challenge output and produces scored YAML. Also a challenge-specific \
+pre-check template and migration of github-analytics checks into its own pre-check.sh.
+"""
+job_story = """
+When evaluating a completed run,
+I want automated tools to produce deterministic scores for code hygiene and complexity,
+so that 17 of 40 generic points are objective and reproducible without AI judgment.
+"""
+
+[testing]
+approach = "agent-judgment"
+criteria = [
+    "scripts/pre-check-generic.sh runs on any challenge output directory",
+    "Produces YAML with both facts and scored dimensions (not just facts)",
+    "Gracefully degrades if tools (radon, complexipy, ruff) are not installed — falls back to line-count heuristics",
+    "Challenge-specific checks extracted to challenges/{name}/pre-check.sh",
+    "challenges/github-analytics/pre-check.sh produces same DuckDB/pattern facts as current pre-check.sh",
+]
+validator_context = [
+    "scripts/pre-check-generic.sh",
+    "scripts/pre-check.sh",
+    "challenges/github-analytics/pre-check.sh",
+]
+
+[context]
+relevant_paths = [
+    "scripts/pre-check.sh",
+]
+
+[notes]
+considerations = """
+The current pre-check.sh mixes generic checks (run.sh exit code, file counts, venv detection) \
+with challenge-specific checks (DuckDB inspection, grep patterns for date_spine/cohort/etc.). \
+This epic splits them cleanly.
+
+The orchestrator (pre-check.sh) calls generic first, then challenge-specific, then merges YAML. \
+Output goes to three files: {run}.generic.yaml, {run}.challenge.yaml, {run}.yaml (merged).
+
+Tool installation: radon, complexipy, ruff should be available on the evaluator machine, \
+not in the agent's venv. The script checks for availability and skips gracefully.
+"""
+estimated_stories = 3

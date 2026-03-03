@@ -1,0 +1,52 @@
+id = "M001-E005"
+parent = "M001"
+title = "Update commands, skills, and documentation for layered scoring"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E004"]
+
+[outcome]
+description = """
+All slash commands, skills, and documentation reflect the new two-layer scoring framework. \
+/new-challenge scaffolds challenges with challenge-specific EVALUATION.md and pre-check.sh. \
+The scoring skill documents the layered methodology. CLAUDE.md describes the new evaluation structure.
+"""
+job_story = """
+When scaffolding a new challenge or onboarding to the project,
+I want the documentation and tooling to reflect the layered scoring framework,
+so that new challenges are automatically set up with the correct structure.
+"""
+
+[testing]
+approach = "agent-judgment"
+criteria = [
+    "/new-challenge creates EVALUATION.md with 60pts challenge-specific template",
+    "/new-challenge creates pre-check.sh skeleton for challenge-specific checks",
+    "Scoring skill (.claude/skills/scoring.md) documents the two-layer methodology",
+    "CLAUDE.md evaluation section describes the generic + challenge-specific structure",
+    "/score-run command uses the new layered report format",
+]
+validator_context = [
+    ".claude/commands/new-challenge.md",
+    ".claude/skills/scoring.md",
+    ".claude/commands/score-run.md",
+    "CLAUDE.md",
+]
+
+[context]
+relevant_paths = [
+    ".claude/commands/new-challenge.md",
+    ".claude/skills/scoring.md",
+    ".claude/commands/score-run.md",
+    "CLAUDE.md",
+    "HOW_WE_WORK.md",
+]
+
+[notes]
+considerations = """
+This is the final polish epic. It ensures that the framework is self-documenting and \
+that future challenges automatically get the right structure. The /new-challenge command \
+should scaffold a challenge-specific EVALUATION.md that references the generic layer \
+and only requires filling in domain-specific dimensions.
+"""
+estimated_stories = 4

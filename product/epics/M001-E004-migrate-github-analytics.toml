@@ -1,0 +1,57 @@
+id = "M001-E004"
+parent = "M001"
+title = "Migrate github-analytics challenge to layered framework"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E003"]
+
+[outcome]
+description = """
+The github-analytics challenge EVALUATION.md contains only challenge-specific dimensions \
+(60pts: Domain Design 20, Domain Logic 30, Domain Practices 10). A challenge-specific \
+pre-check.sh handles DuckDB inspection and pattern matching. Re-scoring 2-3 existing runs \
+validates that the new framework produces comparable results.
+"""
+job_story = """
+When evaluating github-analytics runs with the new framework,
+I want scores comparable to the original evaluation (+/- 5 points),
+so that I can trust the new framework before using it on future challenges.
+"""
+
+[testing]
+approach = "agent-judgment"
+criteria = [
+    "challenges/github-analytics/EVALUATION.md contains only 60pts of challenge-specific scoring",
+    "challenges/github-analytics/pre-check.sh handles DuckDB inspection and pattern matching",
+    "Re-scored sonnet-b produces total within +/- 5 points of original 89/100",
+    "Re-scored haiku-a produces total within +/- 5 points of original 61/100",
+    "Calibration notes document any systematic bias and adjustments made",
+]
+validator_context = [
+    "challenges/github-analytics/EVALUATION.md",
+    "challenges/github-analytics/pre-check.sh",
+    "sessions/github_pipeline/2026-02-27/runs/sonnet-b/SCORE.md",
+    "sessions/github_pipeline/2026-02-27/runs/haiku-a/SCORE.md",
+]
+
+[context]
+relevant_paths = [
+    "challenges/github-analytics/EVALUATION.md",
+    "sessions/github_pipeline/2026-02-27/",
+]
+
+[notes]
+considerations = """
+This is the calibration step. If scores drift more than 5 points, investigate whether \
+the generic rubric criteria need adjustment or whether the original scoring was generous/harsh \
+in areas now covered by the generic layer.
+
+The current EVALUATION.md has: End-to-end (25), Data Model (20), Metric Logic (30), \
+Engineering (10), Code Quality (15). The migration maps:
+- End-to-end → split between generic Execution and challenge Domain Practices
+- Data Model → Domain Design (20)
+- Metric Logic → Domain Logic (30)
+- Engineering → split between generic Structure/Modularity and challenge Domain Practices
+- Code Quality → split between generic Code Hygiene/Complexity and generic Structure
+"""
+estimated_stories = 3

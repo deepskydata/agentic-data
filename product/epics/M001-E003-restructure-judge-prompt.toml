@@ -1,0 +1,52 @@
+id = "M001-E003"
+parent = "M001"
+title = "Restructure evaluate-run.sh for layered prompt assembly"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E001", "M001-E002"]
+
+[outcome]
+description = """
+evaluate-run.sh assembles the judge prompt from layers: generic rubric + challenge-specific \
+rubric + generic pre-check scores + challenge-specific pre-check scores + source code + \
+conversation log. The judge output format includes layer attribution per dimension. \
+collect-results.sh parses the new format and shows generic/challenge subtotals in the matrix.
+"""
+job_story = """
+When running evaluate-run.sh on a completed run,
+I want the judge prompt to be automatically assembled from generic and challenge-specific layers,
+so that the scoring is structured, transparent, and consistent across challenges.
+"""
+
+[testing]
+approach = "agent-judgment"
+criteria = [
+    "evaluate-run.sh reads evaluation/GENERIC.md and challenges/{name}/EVALUATION.md separately",
+    "Judge prompt has clear section boundaries between generic and challenge-specific rubrics",
+    "Judge output format includes [automated] and [AI-judged] attribution per dimension",
+    "Score report shows generic subtotal (/40), challenge subtotal (/60), and total (/100)",
+    "collect-results.sh matrix shows both subtotals and total per run",
+]
+validator_context = [
+    "scripts/evaluate-run.sh",
+    "scripts/collect-results.sh",
+]
+
+[context]
+relevant_paths = [
+    "scripts/evaluate-run.sh",
+    "scripts/evaluate-matrix.sh",
+    "scripts/collect-results.sh",
+]
+
+[notes]
+considerations = """
+The judge prompt will be longer (two rubric documents instead of one). Keep the generic \
+rubric concise to minimize context growth. The automated scores from pre-check-generic.sh \
+are provided as pre-computed facts — the judge should use them directly, not re-derive them.
+
+Key design choice: the judge receives the automated scores as fixed inputs. It cannot \
+override automated scores, only the AI-judged dimensions. This ensures the 17 automated \
+points are truly deterministic.
+"""
+estimated_stories = 3
