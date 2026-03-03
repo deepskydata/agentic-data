@@ -1,0 +1,65 @@
+id = "M001-E002-S002"
+parent = "M001-E002"
+title = "Extract github-analytics checks into challenge-specific pre-check.sh"
+status = "draft"
+created = 2026-03-03
+depends_on = []
+
+[outcome]
+description = """
+Challenge-specific checks from current pre-check.sh extracted into \
+challenges/github-analytics/pre-check.sh. Covers DuckDB inspection, \
+pattern matching, and dbt project checks. Produces challenge-specific YAML.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "challenges/github-analytics/pre-check.sh runs on runs/001/sonnet-bare-b/ and produces valid YAML"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "YAML output contains: has_dbt_project, dbt_model_count, dbt_compile, duckdb_tables, duckdb_rows_per_repo, date_spine_heuristic"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "YAML output contains pattern checks: has_date_spine, has_gini, has_bus_factor, has_cohort, has_rolling_window, uses_ref, uses_source"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Script accepts a worktree directory as argument and writes YAML to stdout or specified output"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "DuckDB inspection gracefully skips if duckdb Python module unavailable (outputs duckdb_inspection: skipped)"
+
+[context]
+relevant_paths = [
+    "scripts/pre-check.sh",
+    "challenges/github-analytics/",
+]
+
+[handoff]
+implementation_hints = """
+Extract these sections from current pre-check.sh (lines 90-248):
+
+1. dbt project detection + compile check (lines 90-124)
+2. DuckDB inspection — table list, row counts, daily table breakdown,
+   date spine heuristic (lines 142-225)
+3. Pattern checks — grep for date_spine, gini, bus_factor, cohort,
+   rolling_window, ref, source (lines 227-248)
+
+The script takes a worktree directory as input. It needs access to the agent's
+venv (for duckdb Python module) — detect and activate it the same way current
+pre-check.sh does.
+
+Also check for Python-based patterns (not just SQL). Some agents put everything
+in Python without SQL files — extend check_pattern to also grep *.py files.
+
+This becomes the template for future challenge-specific pre-check scripts.
+"""
+reference_files = [
+    "scripts/pre-check.sh",
+]

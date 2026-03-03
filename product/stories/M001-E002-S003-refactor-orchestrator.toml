@@ -1,0 +1,84 @@
+id = "M001-E002-S003"
+parent = "M001-E002"
+title = "Refactor pre-check.sh as orchestrator merging generic + challenge layers"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E002-S001", "M001-E002-S002"]
+
+[outcome]
+description = """
+Refactored scripts/pre-check.sh that calls pre-check-generic.sh and \
+challenges/{name}/pre-check.sh sequentially, then merges their output into \
+a combined YAML file. Produces 3 files per run.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "Running ./scripts/pre-check.sh github-analytics sonnet b produces 3 files: sonnet-b.generic.yaml, sonnet-b.challenge.yaml, sonnet-b.yaml"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "The merged sonnet-b.yaml contains all keys from both generic and challenge YAML files"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "Merged YAML has a section header comment separating generic and challenge sections"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "If challenges/{name}/pre-check.sh does not exist, orchestrator still completes with only generic YAML (challenge YAML is empty/skipped)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "run.sh execution (with timeout) happens in the orchestrator, not in pre-check-generic.sh — the generic script only checks existence, the orchestrator handles execution since it manages the session context"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Orchestrator still reads wall_time from metadata JSON (existing behavior preserved)"
+
+[context]
+relevant_paths = [
+    "scripts/pre-check.sh",
+    "scripts/pre-check-generic.sh",
+    "challenges/github-analytics/pre-check.sh",
+]
+
+[handoff]
+implementation_hints = """
+The refactored pre-check.sh keeps its current interface:
+  ./scripts/pre-check.sh <challenge> <model> <spec>
+
+It does:
+1. Resolve paths (worktree, session dir, etc.) — same as current
+2. Execute run.sh with timeout and capture exit code — moved from generic
+   to orchestrator since it needs session context for logging
+3. Call pre-check-generic.sh <worktree> > {run}.generic.yaml
+4. Call challenges/{challenge}/pre-check.sh <worktree> > {run}.challenge.yaml
+   (skip if script doesn't exist)
+5. Merge: cat header + run.sh results + generic + challenge > {run}.yaml
+6. Read metadata JSON for wall_time — same as current
+
+The merged YAML should look like:
+  # Pre-check results: sonnet-b
+  run: github-analytics/sonnet-b
+  model: sonnet
+  spec: b
+  checked_at: 2026-03-03T...
+  run_sh_exists: true
+  run_sh_exit_code: 0
+  # --- Generic checks ---
+  [all generic YAML keys]
+  # --- Generic automated scores ---
+  hygiene_auto: 4
+  complexity_auto: 6
+  docs_auto: 1
+  auto_total: 11
+  # --- Challenge-specific checks ---
+  [all challenge YAML keys]
+"""
+reference_files = [
+    "scripts/pre-check.sh",
+]

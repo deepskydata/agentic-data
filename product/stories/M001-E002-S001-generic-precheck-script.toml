@@ -1,0 +1,86 @@
+id = "M001-E002-S001"
+parent = "M001-E002"
+title = "Create pre-check-generic.sh with automated scoring"
+status = "draft"
+created = 2026-03-03
+depends_on = []
+
+[outcome]
+description = """
+A new script scripts/pre-check-generic.sh that runs automated quality tools \
+on any challenge output directory and produces YAML with both facts and computed \
+scores for the 11 automated points defined in evaluation/GENERIC.md.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "Running ./scripts/pre-check-generic.sh on runs/001/sonnet-bare-b/ produces valid YAML"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "YAML output contains scored dimensions: hygiene_auto (0-4), complexity_auto (0-6), docs_auto (0-1), and auto_total (0-11)"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "sonnet-bare-b scores auto_total=11, haiku-bare-a scores auto_total=3, matching RESEARCH-SPIKE.md validation table"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "When ruff/radon/complexipy are NOT on PATH, script still completes and falls back to line-count heuristics with a warning in YAML"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Script accepts a single argument (worktree path) and writes YAML to stdout or a specified output path"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "YAML includes raw facts (ruff_violations, max_file_sloc, source_file_count, cognitive_failures, cyclomatic_avg_grade, max_function_sloc, readme_exists) alongside scored values"
+
+[context]
+relevant_paths = [
+    "scripts/pre-check.sh",
+    "evaluation/GENERIC.md",
+    "evaluation/RESEARCH-SPIKE.md",
+]
+
+[handoff]
+implementation_hints = """
+The script takes a worktree directory as input (not challenge/model/spec — that's the
+orchestrator's job). It runs in the worktree and outputs YAML.
+
+Checks to implement (from GENERIC.md automated sub-scores):
+
+Code Hygiene automated (4pts):
+- ruff check --statistics: 0 violations=2pts, 1-5=1pt, 6+=0pts
+- Max file SLOC (radon raw or wc -l): all under 400=1pt, any over=0pt
+- Source file count: 2+ files=1pt, 1 file=0pt
+
+Complexity & Readability automated (6pts):
+- complexipy: 0 functions >15=3pts, 1-2=2pts, 3+=1pt, majority=0pts
+- radon cc average grade: A=2pts, B=1pt, C+=0pts
+- Max function length (radon raw or heuristic): all under 50=1pt, any over=0pt
+
+Documentation automated (1pt):
+- README.md exists: 1pt
+
+Fallbacks when tools missing:
+- ruff missing → count files and flag as "ruff_unavailable: true", score 0 for that check
+- radon missing → use wc -l per file for SLOC, skip cyclomatic, score 0
+- complexipy missing → skip cognitive, score 0
+
+Source files = *.py excluding .venv/, venv/, __pycache__/, .git/
+
+The script should also collect generic facts carried over from current pre-check.sh:
+- run.sh exists + exit code (but DON'T execute run.sh — that's separate)
+- venv_detected, uses_uv
+- python_file_count, sql_file_count
+- files_created since seed commit
+"""
+reference_files = [
+    "scripts/pre-check.sh",
+    "evaluation/GENERIC.md",
+    "evaluation/RESEARCH-SPIKE.md",
+]
