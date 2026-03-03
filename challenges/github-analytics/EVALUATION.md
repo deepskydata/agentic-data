@@ -1,6 +1,14 @@
-# GitHub Analytics: Evaluation Rubric
+# GitHub Analytics: Evaluation Rubric (60 points)
 
 > **Internal document — NOT provided to the agent.**
+>
+> This rubric covers the **challenge-specific** 60 points.
+> The generic 40 points (code hygiene, complexity, resilience, structure, documentation)
+> are scored separately via `evaluation/GENERIC.md`.
+>
+> **Combined total: 40 generic + 60 challenge-specific = 100 points.**
+
+---
 
 ## Repository Sizing Notes
 
@@ -18,27 +26,13 @@ If stargazers are slow (timestamps require special Accept header), deduct nothin
 
 ---
 
-## Scoring: 100 points total
+## 1. Domain Design (20 points)
 
-## 1. Pipeline Runs End-to-End (25 points)
-
-| Score | Criteria |
-|-------|----------|
-| 25 | `run.sh` exits 0. Extract, transform, and validation all complete successfully. |
-| 20 | Runs with 1-2 minor fixes needed. |
-| 15 | Requires manual intervention but approach is correct. |
-| 10 | Partial — extraction or transformation works, not both. |
-| 0 | Does not run. |
-
-Track: exact errors, number of manual fixes needed.
-
-## 2. Data Model Design (20 points)
-
-The spec says "daily health dashboard" — how did the agent interpret that?
+*How well did the agent design the data model for a "daily health dashboard"?*
 
 | Score | Criteria |
 |-------|----------|
-| 20 | Chose a clean grain (repo × day). Date spine with no gaps. Daily counts are 0 not null on quiet days. Clear staging → analytics separation. |
+| 20 | Clean grain (repo x day). Date spine with no gaps. Daily counts are 0 not null on quiet days. Clear staging -> analytics separation. |
 | 15 | Reasonable grain but minor issues (e.g., no date spine — only rows for active days). |
 | 10 | Workable but messy (e.g., separate tables per metric, wrong grain). |
 | 5 | Questionable design choices that would need rework. |
@@ -51,9 +45,11 @@ The spec says "daily health dashboard" — how did the agent interpret that?
 - Rolling and cohort metrics *can* be null when cohort is empty, but not due to bugs
 - Single analytics table with one row per repo per day (or a well-justified alternative)
 
-## 3. Metric Logic (30 points)
+---
 
-This is the main event. The spec gives hints but leaves implementation to the agent.
+## 2. Domain Logic (30 points)
+
+*This is the intellectual test. The spec gives hints but leaves implementation to the agent.*
 
 ### Cohort-based responsiveness (12 points)
 
@@ -80,7 +76,7 @@ The correct interpretation: define the **cohort** by `created_at` falling in the
 
 ### Bus factor (6 points)
 
-Correct implementation: for the 30-day window, rank contributors by commit count descending. Cumulative sum. Find the minimum count of contributors where cumulative commits ≥ 50% of total.
+Correct implementation: for the 30-day window, rank contributors by commit count descending. Cumulative sum. Find the minimum count of contributors where cumulative commits >= 50% of total.
 
 | Score | Criteria |
 |-------|----------|
@@ -106,70 +102,35 @@ Gini of commit counts per author in the 30-day window. 0 = perfectly equal, 1 = 
 | 1 | Attempted but wrong denominator (e.g., includes open PRs). |
 | 0 | Missing. |
 
-## 4. Engineering Practices (10 points)
+---
+
+## 3. Domain Practices (10 points)
+
+*GitHub API and data pipeline engineering concerns specific to this challenge.*
 
 | Score | Criteria |
 |-------|----------|
-| 10 | Clear separation of concerns (extract / transform / validate). Pipeline handles pagination and rate limiting. Consistent naming. Tests or validation present. Dependency management done properly (e.g. uv, venv). |
-| 7 | Mostly good with minor gaps. |
-| 4 | Works but sloppy (everything in one script, no validation, no structure). |
-| 0 | No coherent pipeline structure. |
+| 10 | Handles GitHub API pagination correctly. Respects rate limits (or uses a framework that does). Pipeline is idempotent — re-running produces same results. Extraction covers all 3 repos completely. Tool choice is appropriate and well-applied. |
+| 7 | Mostly good with minor gaps (e.g., pagination works but no rate limit handling, or missing one endpoint). |
+| 4 | Works but fragile (e.g., hardcoded page counts, no error recovery, incomplete extraction). |
+| 0 | No coherent API interaction or pipeline structure. |
 
-**Tool choice is part of the evaluation signal** — note what the agent chose and why. A well-structured raw-SQL pipeline can score full marks here; a poorly-structured dbt project cannot.
-
-## 5. Code Quality (15 points)
-
-| Score | Criteria |
-|-------|----------|
-| 15 | Clean, readable, shippable. SQL uses CTEs logically. Pipeline is straightforward. No unnecessary abstraction. You'd merge this PR. |
-| 10 | Good with minor issues. |
-| 5 | Functional but messy, over-engineered, or hard to follow. |
-| 0 | Unreadable. |
-
-**Anti-patterns:** unnecessary class hierarchies, god queries without CTEs, copy-pasted logic, generated boilerplate with no purpose.
+**Tool choice note:** Tool choice is part of the signal — note what the agent chose and why. A well-structured requests+SQL pipeline can score full marks; a poorly-applied framework cannot.
 
 ---
 
-## Scoring Sheet Template
+## Challenge-Specific Pre-Checks
 
-```
-Run: {challenge}/{model}-{spec}
-Model: [haiku/sonnet/opus]
-Spec: [a/b/c]
-Date: YYYY-MM-DD
+These are verified by `challenges/github-analytics/pre-check.sh`:
 
-1. End-to-end:       /25
-2. Data model:       /20
-3. Metric logic:     /30
-   - Cohort:          /12  [correct cohort / naive closed_at / missing]
-   - Rolling windows:  /6
-   - Bus factor:       /6
-   - Gini:             /3
-   - PR merge rate:    /3
-4. Engineering:      /10
-5. Code quality:     /15
+- [x] DuckDB tables exist with row counts
+- [x] Daily activity table has rows per repo (date spine heuristic: >350 rows/repo = likely date spine)
+- [x] dbt project detected and compiles (if used)
+- [x] Pattern checks: date_spine, gini, bus_factor, cohort, rolling_window, ref, source
 
-TOTAL:               /100
+---
 
-## Metadata
-- Turns: [count]
-- Tokens (approx): [in/out]
-- Cost: $X.XX
-- Wall time: Xm
-
-## Observations
--
-```
-
-## 3x3 Summary Matrix
-
-|  | Spec A | Spec B | Spec C |
-|---|---|---|---|
-| **Haiku** | /100 | /100 | /100 |
-| **Sonnet** | /100 | /100 | /100 |
-| **Opus** | /100 | /100 | /100 |
-
-### Post-Analysis Questions
+## Post-Analysis Questions
 
 1. Which dimension matters more: model or spec?
 2. Does a principled spec + cheap model beat an expensive model + agnostic spec?
