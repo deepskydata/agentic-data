@@ -1,0 +1,44 @@
+# Challenge-specific pre-check: github-analytics
+
+# --- dbt Project ---
+has_dbt_project: true
+dbt_project_dir: transform
+dbt_model_count: 10
+dbt_compile: pass
+
+# --- DuckDB Inspection ---
+duckdb_file: ./analytics.duckdb
+duckdb_tables: |
+  analytics.daily_activity: 3190
+  analytics.health_indicators: 3
+  analytics.recommendations: 3
+  analytics.responsiveness: 5
+  analytics.rolling_30d: 3
+  github_raw._dlt_loads: 5
+  github_raw._dlt_pipeline_state: 1
+  github_raw._dlt_version: 1
+  github_raw.commits: 1170
+  github_raw.commits__parents: 1359
+  github_raw.contributors: 313
+  github_raw.issues_and_prs: 2072
+  github_raw.issues_and_prs__assignees: 951
+  github_raw.issues_and_prs__labels: 1232
+  github_raw.repo_metadata: 3
+  github_raw.repo_metadata__topics: 41
+  github_raw.stargazers: 12217
+daily_tables: |
+  analytics.daily_activity:
+    dlt-hub/dlt: 1019 rows
+    elementary-data/elementary: 1156 rows
+    evidence-dev/evidence: 1015 rows
+date_spine_heuristic: |
+  # >350 rows/repo = likely date spine, <100 = likely activity-only
+
+# --- Domain Patterns ---
+has_date_spine: false
+uses_ref: true
+uses_source: true
+has_gini: true
+has_bus_factor: true
+has_cohort: true
+has_rolling_window: true

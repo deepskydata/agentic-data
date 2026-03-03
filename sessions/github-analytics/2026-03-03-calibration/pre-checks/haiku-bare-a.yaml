@@ -1,0 +1,91 @@
+# Pre-check results: haiku-bare-a
+run: github-analytics/haiku-bare-a
+model: haiku-bare
+spec: a
+checked_at: 2026-03-03T14:14:46+01:00
+run_sh_exists: true
+run_sh_exit_code: 0
+run_output_tail: |
+     evidence-dev/evidence: Bus factor=2, PR merge rate=28.6%, Gini=0.891
+  
+  5. RESPONSIVENESS (Latest cohort)
+     dlt-hub/dlt - issues: size=54, resolved=12, avg=6.0d, median=5.9d, rate=22.2%
+     dlt-hub/dlt - pull_requests: size=103, resolved=103, avg=2.6d, median=1.3d, rate=100.0%
+     elementary-data/elementary - pull_requests: size=41, resolved=41, avg=1.5d, median=0.5d, rate=100.0%
+  
+  ================================================================================
+  PRODUCTION READINESS RECOMMENDATIONS
+  ================================================================================
+  
+  dlt-hub/dlt: ✓ RECOMMENDED for production use
+    (Activity: 112 commits, 101 PRs merged, 2 maintainers, 4981 stars)
+  elementary-data/elementary: ✓ RECOMMENDED for production use
+    (Activity: 32 commits, 41 PRs merged, 1 maintainers, 2265 stars)
+  evidence-dev/evidence: △ CAUTIOUSLY RECOMMENDED with monitoring
+    (Activity: 34 commits, 8 PRs merged, 2 maintainers, 5971 stars)
+  
+  Done! Results stored in analytics.db
+  
+  Analytics complete! Database stored in analytics.db
+  
+  To explore the results, you can use:
+    sqlite3 analytics.db
+  
+  Example queries:
+    SELECT * FROM daily_metrics LIMIT 10;
+    SELECT * FROM rolling_30day LIMIT 10;
+    SELECT * FROM health_indicators;
+    SELECT * FROM responsiveness;
+
+# --- Generic checks ---
+
+python_file_count: 1
+sql_file_count: 0
+source_file_count: 2
+venv_detected: .venv
+uses_uv: true
+files_created: 1
+run_sh_exists: true
+readme_exists: true
+
+ruff_available: true
+ruff_violations: 8
+max_file_sloc: 583
+max_file_name: "./analytics.py"
+
+complexipy_available: true
+cognitive_failures: 3
+cognitive_total_functions: 6
+radon_available: true
+cyclomatic_avg: "12.833333333333334"
+cyclomatic_grade: "C"
+max_function_sloc: 302
+max_function_file: "./analytics.py"
+
+score_ruff: 0  # /2
+score_max_sloc: 0  # /1 (max=583)
+score_file_count: 1  # /1 (count=2)
+hygiene_auto: 1  # /4
+score_cognitive: 0  # /3 (failures=3)
+score_cyclomatic: 0  # /2 (grade=C)
+score_func_length: 0  # /1 (max=302)
+complexity_auto: 0  # /6
+score_readme: 1  # /1
+docs_auto: 1  # /1
+
+auto_total: 2  # /11
+
+# --- Challenge-specific checks ---
+
+has_dbt_project: false
+
+duckdb_file: ./analytics.db
+duckdb_inspection: skipped  # duckdb python module not available
+
+has_date_spine: false
+uses_ref: false
+uses_source: false
+has_gini: true
+has_bus_factor: true
+has_cohort: true
+has_rolling_window: true

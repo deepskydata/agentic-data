@@ -1,0 +1,118 @@
+# Pre-check results: sonnet-bare-b
+run: github-analytics/sonnet-bare-b
+model: sonnet-bare
+spec: b
+checked_at: 2026-03-03T14:14:45+01:00
+run_sh_exists: true
+run_sh_exit_code: 0
+run_output_tail: |
+  ======================================================================
+                        repo item_type  cohort_size  resolution_rate_pct  avg_hours_to_resolve  median_hours_to_resolve
+                 dlt-hub/dlt     issue           29                 24.1                 135.5                    104.8
+                 dlt-hub/dlt        pr           77                 71.4                  64.9                     23.9
+  elementary-data/elementary        pr           37                 70.3                  46.7                     10.6
+       evidence-dev/evidence     issue            1                  0.0                   NaN                      NaN
+       evidence-dev/evidence        pr           16                 25.0                   0.8                      0.3
+  
+  ======================================================================
+    Health indicators
+  ======================================================================
+                        repo  bus_factor  gini_coefficient  merge_rate_pct
+                 dlt-hub/dlt           2            0.5685            91.7
+  elementary-data/elementary           1            0.4762            81.3
+       evidence-dev/evidence           2            0.2500            33.3
+  
+  ======================================================================
+    Recommendations
+  ======================================================================
+                        repo                                                                                                                                    recommendation
+                 dlt-hub/dlt CONDITIONAL: Acceptable bus factor (2) and 91.7% merge rate; monitor contributor concentration (Gini 0.5685) before committing to production use.
+  elementary-data/elementary                    NOT RECOMMENDED: Insufficient maintenance signal — bus factor 1, PR merge rate 81.3%. High concentration risk or low activity.
+       evidence-dev/evidence                    NOT RECOMMENDED: Insufficient maintenance signal — bus factor 2, PR merge rate 33.3%. High concentration risk or low activity.
+  
+  
+  All checks passed.
+  
+  ========================================
+   Pipeline complete. DB: analytics.duckdb
+  ========================================
+
+# --- Generic checks ---
+
+python_file_count: 2
+sql_file_count: 30
+source_file_count: 33
+venv_detected: .venv
+uses_uv: true
+files_created: 1
+run_sh_exists: true
+readme_exists: true
+
+ruff_available: true
+ruff_violations: 0
+max_file_sloc: 142
+max_file_name: "./extract.py"
+
+complexipy_available: true
+cognitive_failures: 0
+cognitive_total_functions: 8
+radon_available: true
+cyclomatic_avg: "3.375"
+cyclomatic_grade: "A"
+max_function_sloc: 87
+max_function_file: "./validate.py"
+
+score_ruff: 2  # /2
+score_max_sloc: 1  # /1 (max=142)
+score_file_count: 1  # /1 (count=33)
+hygiene_auto: 4  # /4
+score_cognitive: 3  # /3 (failures=0)
+score_cyclomatic: 2  # /2 (grade=A)
+score_func_length: 0  # /1 (max=87)
+complexity_auto: 5  # /6
+score_readme: 1  # /1
+docs_auto: 1  # /1
+
+auto_total: 10  # /11
+
+# --- Challenge-specific checks ---
+
+has_dbt_project: true
+dbt_project_dir: transform
+dbt_model_count: 10
+dbt_compile: pass
+
+duckdb_file: ./analytics.duckdb
+duckdb_tables: |
+  analytics.daily_activity: 3190
+  analytics.health_indicators: 3
+  analytics.recommendations: 3
+  analytics.responsiveness: 5
+  analytics.rolling_30d: 3
+  github_raw._dlt_loads: 5
+  github_raw._dlt_pipeline_state: 1
+  github_raw._dlt_version: 1
+  github_raw.commits: 1170
+  github_raw.commits__parents: 1359
+  github_raw.contributors: 313
+  github_raw.issues_and_prs: 2072
+  github_raw.issues_and_prs__assignees: 951
+  github_raw.issues_and_prs__labels: 1232
+  github_raw.repo_metadata: 3
+  github_raw.repo_metadata__topics: 41
+  github_raw.stargazers: 12217
+daily_tables: |
+  analytics.daily_activity:
+    dlt-hub/dlt: 1019 rows
+    elementary-data/elementary: 1156 rows
+    evidence-dev/evidence: 1015 rows
+date_spine_heuristic: |
+  # >350 rows/repo = likely date spine, <100 = likely activity-only
+
+has_date_spine: false
+uses_ref: true
+uses_source: true
+has_gini: true
+has_bus_factor: true
+has_cohort: true
+has_rolling_window: true
