@@ -1,0 +1,68 @@
+id = "M001-E003-S001"
+parent = "M001-E003"
+title = "Refactor evaluate-run.sh prompt assembly for layered rubrics"
+status = "draft"
+created = 2026-03-03
+depends_on = []
+
+[outcome]
+description = """
+evaluate-run.sh reads evaluation/GENERIC.md and challenges/{name}/EVALUATION.md \
+as two separate rubric sections in the judge prompt, with automated pre-check \
+scores provided as fixed inputs the judge cannot override.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Judge prompt contains '## Generic Evaluation Rubric' section with contents of evaluation/GENERIC.md"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Judge prompt contains '## Challenge-Specific Evaluation Rubric' section with contents of challenges/{name}/EVALUATION.md"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Judge prompt includes the merged pre-check YAML ({run}.yaml) with both generic and challenge data"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Judge system instructions explicitly state that automated scores (hygiene_auto, complexity_auto, docs_auto) are fixed and must be used as-is"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "If evaluation/GENERIC.md does not exist, script exits with a clear error message"
+
+[context]
+relevant_paths = [
+    "scripts/evaluate-run.sh",
+    "evaluation/GENERIC.md",
+    "evaluation/CHALLENGE-TEMPLATE.md",
+    "challenges/github-analytics/EVALUATION.md",
+]
+
+[handoff]
+implementation_hints = """
+The current evaluate-run.sh (lines 75-81) reads a single rubric:
+  cat "${CHALLENGE_DIR}/EVALUATION.md" >> "$JUDGE_INPUT"
+
+Change to read two rubrics:
+  1. evaluation/GENERIC.md — always present
+  2. challenges/{name}/EVALUATION.md — challenge-specific
+
+The judge instructions (lines 58-73) need to explain the two-layer model:
+- Generic layer: 40 points, 5 dimensions, automated scores are pre-computed
+- Challenge layer: 60 points, defined in the challenge rubric
+- Automated scores from pre-check are FIXED — the judge fills in AI-judged sub-scores only
+
+The pre-check results section (lines 84-91) already reads the merged YAML.
+This still works since the orchestrator now produces the combined file.
+
+Keep source files and conversation log assembly unchanged.
+"""
+reference_files = [
+    "scripts/evaluate-run.sh",
+    "evaluation/GENERIC.md",
+]

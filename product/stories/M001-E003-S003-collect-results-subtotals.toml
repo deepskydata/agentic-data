@@ -1,0 +1,58 @@
+id = "M001-E003-S003"
+parent = "M001-E003"
+title = "Update collect-results.sh to show generic/challenge subtotals in matrix"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E003-S002"]
+
+[outcome]
+description = """
+collect-results.sh parses the new layered SCORE.md format and shows generic \
+subtotal (/40), challenge subtotal (/60), and total (/100) per run in the \
+results matrix.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "Results matrix table shows 3 numbers per cell: generic/challenge/total (e.g., '35+52=87')"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "Script still works with old-format SCORE.md files (shows just total, no subtotals) for backwards compatibility"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Cost & Time table is unchanged"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Individual Run Reports section still includes full SCORE.md content"
+
+[context]
+relevant_paths = [
+    "scripts/collect-results.sh",
+]
+
+[handoff]
+implementation_hints = """
+Current parsing (line 71):
+  total=$(grep -oP 'TOTAL:\s*\K\d+' "$score_file" | head -1)
+
+Add parsing for subtotals:
+  generic=$(grep -oP 'Generic subtotal:\s*\K\d+' "$score_file" | head -1)
+  challenge=$(grep -oP 'Challenge subtotal:\s*\K\d+' "$score_file" | head -1)
+
+Display format in the matrix cell:
+  If subtotals found: "35+52=87" (compact: generic+challenge=total)
+  If only total found: "87/100" (backwards compat with old SCORE.md)
+
+This is a small change — the main risk is the grep patterns not matching.
+Test against both a new-format and old-format SCORE.md.
+"""
+reference_files = [
+    "scripts/collect-results.sh",
+    "sessions/github_pipeline/2026-02-27/runs/sonnet-b/SCORE.md",
+]

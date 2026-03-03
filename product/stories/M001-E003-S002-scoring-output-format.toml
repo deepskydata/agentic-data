@@ -1,0 +1,78 @@
+id = "M001-E003-S002"
+parent = "M001-E003"
+title = "Update judge output format to layered scoring sheet with attribution"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E003-S001"]
+
+[outcome]
+description = """
+The judge output format (SCORE.md) uses the layered scoring sheet template from \
+GENERIC.md and CHALLENGE-TEMPLATE.md, with [automated] and [AI-judged] attribution \
+on every dimension and generic/challenge subtotals.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Output format template in evaluate-run.sh matches the combined scoring sheet from CHALLENGE-TEMPLATE.md (generic 5 dimensions + challenge 3 dimensions)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Each generic dimension shows automated sub-score and AI-judged sub-score separately (e.g., 'Automated: 4/4 [ruff=2, max_sloc=1, file_count=1]')"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Output includes 'Generic subtotal: X/40' and 'Challenge subtotal: X/60' lines before the TOTAL"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "SCORE.md contains the string 'TOTAL:' followed by a number '/100' (backwards-compatible with collect-results.sh grep)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Challenge-specific sub-metrics in the output template are placeholders (not hardcoded to github-analytics) — the judge fills them from the challenge rubric"
+
+[context]
+relevant_paths = [
+    "scripts/evaluate-run.sh",
+    "evaluation/GENERIC.md",
+    "evaluation/CHALLENGE-TEMPLATE.md",
+]
+
+[handoff]
+implementation_hints = """
+Replace the current output format (lines 156-213 in evaluate-run.sh) with the
+layered scoring sheet. The key change is the FOOTER heredoc that instructs the
+judge on output format.
+
+Current format has 5 hardcoded sections (End-to-end, Data Model, Metrics,
+Engineering, Code Quality) specific to github-analytics.
+
+New format uses 8 sections from the combined template:
+  Generic Layer (40pts):
+    1. Code Hygiene (/10) — show automated 4pts + AI-judged 6pts
+    2. Complexity & Readability (/10) — show automated 6pts + AI-judged 4pts
+    3. Error Handling & Resilience (/8) — all AI-judged
+    4. Structure & Modularity (/8) — all AI-judged
+    5. Documentation & Observability (/4) — show automated 1pt + AI-judged 3pts
+  Challenge Layer (60pts):
+    6. Domain Design (/20)
+    7. Domain Logic (/30) — with sub-metrics from challenge rubric
+    8. Domain Practices (/10)
+
+The judge instructions must say:
+- For automated sub-scores, use the values from pre-check YAML directly
+- For AI-judged sub-scores, assess and provide evidence
+- Sum each dimension (automated + AI-judged)
+- Show subtotals and total
+
+Keep "Notable Moments" and "Run Metadata" sections.
+"""
+reference_files = [
+    "scripts/evaluate-run.sh",
+    "evaluation/GENERIC.md",
+    "evaluation/CHALLENGE-TEMPLATE.md",
+]
