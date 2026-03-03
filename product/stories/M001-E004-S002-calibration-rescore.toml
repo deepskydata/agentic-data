@@ -1,0 +1,72 @@
+id = "M001-E004-S002"
+parent = "M001-E004"
+title = "Re-score 2 existing runs and calibrate against original scores"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E004-S001"]
+
+[outcome]
+description = """
+sonnet-bare-b and haiku-bare-a re-scored with the new layered framework. \
+Calibration notes document the score comparison, any systematic bias, and \
+whether adjustments are needed.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "evaluate-run.sh completes on sonnet-bare-b producing a SCORE.md with Generic subtotal, Challenge subtotal, and TOTAL"
+
+[[acceptance_criteria.criteria]]
+test = "e2e"
+description = "evaluate-run.sh completes on haiku-bare-a producing a SCORE.md with the same layered format"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "sonnet-bare-b new total is within +/- 5 points of original 89/100"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "haiku-bare-a new total is within +/- 5 points of original 61/100"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Calibration notes written as FINDING document in sessions dir, documenting: old vs new scores per dimension, mapping explanation, any bias observed"
+
+[context]
+relevant_paths = [
+    "scripts/evaluate-run.sh",
+    "sessions/github_pipeline/2026-02-27/runs/sonnet-b/SCORE.md",
+    "sessions/github_pipeline/2026-02-27/runs/haiku-a/SCORE.md",
+]
+
+[handoff]
+implementation_hints = """
+This story requires running evaluate-run.sh which invokes the Opus judge ($$).
+Plan for 2 runs.
+
+Expected score mapping (rough):
+
+sonnet-bare-b (original 89):
+  Generic: ~35/40 (strong code quality, 10/11 automated)
+  Challenge: ~52/60 (15 design + 27 logic + 10 practices)
+  Total: ~87 (within range of 89)
+
+haiku-bare-a (original 61):
+  Generic: ~20/40 (weak code quality, 3/11 automated)
+  Challenge: ~38/60 (12 design + 16 logic + 10 practices)
+  Total: ~58 (within range of 61)
+
+If scores drift >5 points, investigate:
+1. Is the generic layer too harsh/lenient?
+2. Are Domain Practices absorbing too much/little from old Engineering?
+3. Is the judge interpreting automated scores correctly?
+
+Write findings to sessions/{challenge}/{date}/FINDING-calibration.md
+"""
+reference_files = [
+    "scripts/evaluate-run.sh",
+    "scripts/pre-check.sh",
+]

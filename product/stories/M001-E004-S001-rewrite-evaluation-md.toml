@@ -1,0 +1,80 @@
+id = "M001-E004-S001"
+parent = "M001-E004"
+title = "Rewrite github-analytics EVALUATION.md to 60-point challenge-specific rubric"
+status = "draft"
+created = 2026-03-03
+depends_on = []
+
+[outcome]
+description = """
+challenges/github-analytics/EVALUATION.md rewritten to contain only 60 points \
+of challenge-specific scoring across 3 dimensions (Domain Design 20, Domain Logic 30, \
+Domain Practices 10), following the CHALLENGE-TEMPLATE.md structure.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "EVALUATION.md header states '60 points' and references the generic 40pts from evaluation/GENERIC.md"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Domain Design (20pts) covers: grain choice, date spine, staging/analytics separation, daily counts semantics (0 vs null)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Domain Logic (30pts) has 5 sub-metrics totaling 30: Cohort responsiveness (12), Rolling windows (6), Bus factor (6), Gini (3), PR merge rate (3) — unchanged from original"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Domain Practices (10pts) covers: pagination/rate limiting, API-specific concerns, tool choice rationale, pipeline idempotency — NOT generic code quality"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "No content overlaps with evaluation/GENERIC.md (no lint, naming, complexity, modularity, error handling, documentation criteria)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Pre-check section lists DuckDB inspection, dbt detection, and domain pattern checks matching challenges/github-analytics/pre-check.sh"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Points total exactly 60"
+
+[context]
+relevant_paths = [
+    "challenges/github-analytics/EVALUATION.md",
+    "evaluation/CHALLENGE-TEMPLATE.md",
+    "evaluation/GENERIC.md",
+]
+
+[handoff]
+implementation_hints = """
+Migration mapping from old 100pts → new 60pts:
+
+Old → New:
+- End-to-end (25) → REMOVE. run.sh execution is handled by the orchestrator pre-check.
+  The "pipeline runs" aspect moves to Domain Practices (does it handle pagination,
+  rate limits, etc.)
+- Data Model (20) → Domain Design (20). Content is nearly identical. Keep the date
+  spine, grain, 0-vs-null criteria.
+- Metric Logic (30) → Domain Logic (30). Keep all 5 sub-metrics unchanged —
+  they're the intellectual core of this challenge.
+- Engineering (10) → Domain Practices (10). Keep pagination, rate limiting,
+  tool choice. Remove generic concerns (naming, modularity, dependency management)
+  which are now in GENERIC.md.
+- Code Quality (15) → REMOVE entirely. Covered by generic Code Hygiene (10) +
+  Complexity & Readability (10).
+
+Key decisions:
+- "End-to-end" (25pts) was the biggest chunk. It's now implicit: if run.sh fails,
+  the pre-check captures exit code, and the judge sees it. Domain Practices covers
+  the API/pipeline engineering that was the real substance of that dimension.
+- Repository sizing notes should stay — they're challenge-specific context for the judge.
+"""
+reference_files = [
+    "challenges/github-analytics/EVALUATION.md",
+    "evaluation/CHALLENGE-TEMPLATE.md",
+]
