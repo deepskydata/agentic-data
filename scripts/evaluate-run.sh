@@ -55,27 +55,61 @@ echo ""
 echo "Step 2: Assembling judge input..."
 JUDGE_INPUT=$(mktemp)
 
+GENERIC_RUBRIC="${PROJECT_ROOT}/evaluation/GENERIC.md"
+CHALLENGE_RUBRIC="${CHALLENGE_DIR}/EVALUATION.md"
+
+if [[ ! -f "$GENERIC_RUBRIC" ]]; then
+  echo "Error: Generic rubric not found: ${GENERIC_RUBRIC}" >&2
+  exit 1
+fi
+if [[ ! -f "$CHALLENGE_RUBRIC" ]]; then
+  echo "Error: Challenge rubric not found: ${CHALLENGE_RUBRIC}" >&2
+  exit 1
+fi
+
 cat > "$JUDGE_INPUT" << 'INSTRUCTIONS'
 # Evaluation Judge
 
-You are a senior data engineer evaluating an AI agent's output for a coding challenge. Score the submission objectively against the rubric. Be precise about what works and what doesn't. When something is wrong, explain exactly what's wrong and what the correct approach would be.
+You are a senior data engineer evaluating an AI agent's output for a coding challenge.
 
-Read carefully:
-1. The evaluation rubric (your scoring guide)
-2. The pre-check results (automated facts)
-3. The actual source files the agent produced
-4. The conversation log (the agent's reasoning and decisions)
+## Scoring Framework
 
-Then produce a structured scoring report.
+This evaluation uses a **two-layer, 100-point framework:**
+- **Generic layer (40 points):** 5 universal code quality dimensions, applied to every challenge
+- **Challenge-specific layer (60 points):** 3 domain-specific dimensions, unique to this challenge
+
+## Critical Rule: Automated Scores Are Fixed
+
+Some sub-scores are **pre-computed by automated tools** (marked [automated] in the rubric).
+These appear in the pre-check YAML as `hygiene_auto`, `complexity_auto`, and `docs_auto`.
+
+**You MUST use these automated scores exactly as provided.** Do not re-derive or override them.
+Your job is to score only the [AI-judged] sub-scores, then combine them with the automated values.
+
+## Your Process
+
+1. Read both rubrics (generic + challenge-specific)
+2. Read the pre-check results — note the automated scores
+3. Read the source files and conversation log
+4. Score each dimension, using automated values where specified
+5. Produce a structured scoring report
 
 ---
 
 INSTRUCTIONS
 
-# Add rubric
-echo "## Evaluation Rubric" >> "$JUDGE_INPUT"
+# Add generic rubric
+echo "## Generic Evaluation Rubric (40 points)" >> "$JUDGE_INPUT"
 echo "" >> "$JUDGE_INPUT"
-cat "${CHALLENGE_DIR}/EVALUATION.md" >> "$JUDGE_INPUT"
+cat "$GENERIC_RUBRIC" >> "$JUDGE_INPUT"
+echo "" >> "$JUDGE_INPUT"
+echo "---" >> "$JUDGE_INPUT"
+echo "" >> "$JUDGE_INPUT"
+
+# Add challenge-specific rubric
+echo "## Challenge-Specific Evaluation Rubric (60 points)" >> "$JUDGE_INPUT"
+echo "" >> "$JUDGE_INPUT"
+cat "$CHALLENGE_RUBRIC" >> "$JUDGE_INPUT"
 echo "" >> "$JUDGE_INPUT"
 echo "---" >> "$JUDGE_INPUT"
 echo "" >> "$JUDGE_INPUT"
@@ -158,47 +192,73 @@ cat >> "$JUDGE_INPUT" << FOOTER
 
 ## Your Task
 
-Score this run against the rubric. For each rubric section:
+Score this run against both rubrics (generic + challenge-specific).
+
+For each dimension:
 1. Give the score (X/Y)
-2. Provide specific evidence from the code — quote SQL, reference file names, cite line numbers
-3. For metric logic: explicitly state whether the implementation is correct or what's wrong
+2. For [automated] sub-scores: copy the values from the pre-check YAML exactly
+3. For [AI-judged] sub-scores: assess and provide specific evidence — quote code, reference files, cite line numbers
+4. Sum automated + AI-judged for the dimension total
 
 Then provide:
-- TOTAL score out of 100
-- "Notable Moments" — 3-5 interesting decisions, mistakes, quotes, or surprises from the conversation log
-- Cost/performance data from the metadata
+- Generic subtotal (/40), Challenge subtotal (/60), and TOTAL (/100)
+- "Notable Moments" — 3-5 interesting decisions, mistakes, quotes, or surprises
+- Run metadata
 
 Use this exact output format:
 
 # Run: ${CHALLENGE} / ${MODEL} / spec-${SPEC}
 
 ## Pre-checks
-- [list key automated results]
+- [list key automated results from pre-check YAML]
 
-## Scoring
+## Generic Layer (40pts)
 
-### 1. End-to-end (/25)
-**Score: X/25**
-[evidence and explanation]
-
-### 2. Data Model Design (/20)
-**Score: X/20**
-[evidence: grain choice, date spine presence, naming, structure]
-
-### 3. Metric Logic (/30)
-- **Cohort responsiveness (12):** X/12 — [quote the SQL, explain if cohort-based or naive]
-- **Rolling windows (6):** X/6 — [which date fields used, correct windows?]
-- **Bus factor (6):** X/6 — [cumulative 50% logic or simplified?]
-- **Gini coefficient (3):** X/3 — [formula correct? null handling?]
-- **PR merge rate (3):** X/3 — [denominator correct?]
-
-### 4. Engineering Practices (/10)
+### 1. Code Hygiene (/10)
+- Automated: X/4  [ruff=X/2, max_sloc=X/1, file_count=X/1]
+- AI-judged: X/6  [naming=X/2, no_copypaste=X/2, clean_imports=X/2]
 **Score: X/10**
-[separation of concerns? pagination/rate limiting? naming? validation? dependency management? tool choice rationale?]
+[evidence for AI-judged sub-scores]
 
-### 5. Code Quality (/15)
-**Score: X/15**
-[readability, CTE usage, abstraction level, anti-patterns]
+### 2. Complexity & Readability (/10)
+- Automated: X/6  [cognitive=X/3, cyclomatic=X/2, func_length=X/1]
+- AI-judged: X/4  [naming=X/2, organization=X/2]
+**Score: X/10**
+[evidence for AI-judged sub-scores]
+
+### 3. Error Handling & Resilience (/8)
+- AI-judged: X/8  [retry=X/2, error_logging=X/2, no_corruption=X/2, cleanup=X/2]
+**Score: X/8**
+[evidence]
+
+### 4. Structure & Modularity (/8)
+- AI-judged: X/8  [separation=X/2, config=X/2, single_resp=X/2, file_org=X/2]
+**Score: X/8**
+[evidence]
+
+### 5. Documentation & Observability (/4)
+- Automated: X/1  [readme_exists=X/1]
+- AI-judged: X/3  [readme_quality=X/1, logging=X/1, docstrings=X/1]
+**Score: X/4**
+[evidence for AI-judged sub-scores]
+
+**Generic subtotal: X/40**
+
+## Challenge Layer (60pts)
+
+### 6. Domain Design (/20)
+**Score: X/20**
+[evidence from the challenge-specific rubric criteria]
+
+### 7. Domain Logic (/30)
+[Score each sub-metric defined in the challenge rubric. Use the exact sub-metrics from the rubric — they vary per challenge.]
+**Score: X/30**
+
+### 8. Domain Practices (/10)
+**Score: X/10**
+[evidence from the challenge-specific rubric criteria]
+
+**Challenge subtotal: X/60**
 
 ## TOTAL: X/100
 

@@ -69,7 +69,13 @@ for model in "${MODELS[@]}"; do
     score_file="${SESSION_ROOT}/runs/${model}-${spec}/SCORE.md"
     if [[ -f "$score_file" ]]; then
       total=$(grep -oP 'TOTAL:\s*\K\d+' "$score_file" 2>/dev/null | head -1 || echo "?")
-      row+=" ${total}/100 |"
+      generic=$(grep -oP 'Generic subtotal:\s*\K\d+' "$score_file" 2>/dev/null | head -1 || true)
+      challenge=$(grep -oP 'Challenge subtotal:\s*\K\d+' "$score_file" 2>/dev/null | head -1 || true)
+      if [[ -n "$generic" ]] && [[ -n "$challenge" ]]; then
+        row+=" ${generic}+${challenge}=${total} |"
+      else
+        row+=" ${total}/100 |"
+      fi
     else
       row+=" — |"
     fi
