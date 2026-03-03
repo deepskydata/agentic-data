@@ -1,0 +1,79 @@
+id = "M001-E001-S001"
+parent = "M001-E001"
+title = "Research spike — validate automated tooling against actual agent output"
+status = "draft"
+created = 2026-03-03
+depends_on = []
+
+[outcome]
+description = """
+A documented evaluation of which automated tools (radon, complexipy, ruff, shellcheck, \
+sqlfluff, vulture) produce discriminating signal when run against actual agent output, \
+with recommended thresholds for scoring.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "radon cc (cyclomatic complexity) run against haiku-bare-a, sonnet-bare-b, and opus-bare-a — results documented with analysis of whether scores discriminate good from bad output"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "complexipy (cognitive complexity) run against same 3 runs — results documented with per-function breakdown"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "ruff check run against same 3 runs — violation counts documented by category"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "shellcheck run against run.sh from each run — results documented"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "sqlfluff lint run against sonnet-bare-b SQL models — results documented (only run with SQL files)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "A summary table comparing all 3 runs across all tools, with a clear recommendation of which tools to use and proposed thresholds"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Decision documented: for each tool, keep/drop/conditional with reasoning"
+
+[context]
+relevant_paths = [
+    "runs/001/haiku-bare-a/analytics.py",
+    "runs/001/sonnet-bare-b/extract.py",
+    "runs/001/sonnet-bare-b/transform/models/",
+    "runs/001/opus-bare-a/extract.py",
+    "runs/001/opus-bare-a/transform.py",
+]
+
+[handoff]
+implementation_hints = """
+Install tools in a temporary venv (not in agent worktrees):
+  pip install radon complexipy ruff vulture sqlfluff
+
+Key runs to test against (in runs/001/):
+- haiku-bare-a: 724-line single analytics.py (known bad — scored 61/100)
+- sonnet-bare-b: clean dlt + dbt separation (known good — scored 89/100)
+- opus-bare-a: 3 Python files, no dbt (known mid — scored 80/100)
+
+The critical question: does cognitive complexity actually produce different scores \
+for haiku-bare-a (spaghetti) vs sonnet-bare-b (clean separation)? If not, the \
+tool adds overhead without signal.
+
+Also test radon raw metrics (SLOC, comment ratio, function length) — these may \
+be more useful than complexity scores for our use case.
+
+Output: a markdown document at evaluation/RESEARCH-SPIKE.md with results tables \
+and recommendations.
+"""
+reference_files = [
+    "runs/001/haiku-bare-a/analytics.py",
+    "runs/001/sonnet-bare-b/extract.py",
+    "runs/001/opus-bare-a/extract.py",
+]

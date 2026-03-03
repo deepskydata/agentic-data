@@ -1,0 +1,79 @@
+id = "M001-E001-S002"
+parent = "M001-E001"
+title = "Write evaluation/GENERIC.md — the 5-dimension generic rubric"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E001-S001"]
+
+[outcome]
+description = """
+A complete generic rubric at evaluation/GENERIC.md defining 5 scoring dimensions \
+worth 40 points total, with scoring bands, anti-patterns from actual runs, and a \
+deterministic vs. AI-judged mapping table informed by the research spike findings.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "evaluation/GENERIC.md exists and defines exactly 5 dimensions totaling 40 points"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Code Hygiene (10pts) has scoring bands with concrete lint/dead-code thresholds informed by research spike"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Complexity & Readability (10pts) has scoring bands referencing cognitive complexity thresholds from research spike, plus LLM-judged criteria for naming and organization"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Error Handling & Resilience (8pts) has scoring bands with sub-criteria: retry logic, error logging, silent corruption prevention, resource cleanup"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Structure & Modularity (8pts) has scoring bands with sub-criteria: separation of concerns, configuration externalization, single responsibility, file organization"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Documentation & Observability (4pts) has scoring bands with sub-criteria: README presence, docstrings, logging/monitoring"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "A mapping table shows each sub-score as 'automated' (with threshold) or 'AI-judged' (with evidence requirements)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Anti-patterns section references real examples from actual runs (e.g., haiku-bare-a 724-line single file, hardcoded zeros)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Document follows same structure as existing EVALUATION.md (internal only, scoring sheet template, not shown to agent)"
+
+[context]
+relevant_paths = [
+    "challenges/github-analytics/EVALUATION.md",
+    "evaluation/RESEARCH-SPIKE.md",
+]
+
+[handoff]
+implementation_hints = """
+Structure the document as:
+1. Header (internal document, not shown to agent)
+2. Overview (the two-layer system, this covers the generic 40pts)
+3. Each dimension: description, scoring table, sub-criteria, what "good" looks like
+4. Mapping table (deterministic vs. AI-judged)
+5. Anti-patterns gallery (with real examples from runs/001/)
+6. Generic scoring sheet template (just the generic portion)
+
+The scoring bands should be calibrated against the research spike findings. \
+For example, if ruff finds 0 violations in sonnet-bare-b and 15 in haiku-bare-a, \
+set thresholds that would give sonnet 10/10 and haiku ~4/10.
+
+Reference ISO 25010 mappings in a footnote, not inline — keep the rubric practical \
+and readable for the LLM judge.
+"""
+reference_files = [
+    "challenges/github-analytics/EVALUATION.md",
+]

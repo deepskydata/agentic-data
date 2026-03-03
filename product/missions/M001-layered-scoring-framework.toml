@@ -1,0 +1,84 @@
+id = "M001"
+title = "Layered scoring framework with generic + challenge-specific dimensions"
+status = "draft"
+created = 2026-03-03
+
+[outcome]
+description = """
+A two-layer evaluation framework where generic scoring dimensions (code hygiene, \
+complexity, resilience, structure, documentation) are defined once and reused across \
+all challenges, while challenge-specific dimensions (domain design, domain logic, \
+domain practices) are authored per challenge. Deterministic checks produce actual \
+scores (not just facts) before the AI judge runs. Score reports clearly attribute \
+each score to its source (automated vs. AI-judged).
+"""
+user_progress = "From 'monolithic rubric rewritten per challenge' to 'composable scoring layers with deterministic + AI-judged transparency'"
+
+[testing]
+approach = "agent-judgment"
+criteria = [
+    "New challenge can be scaffolded with only challenge-specific EVALUATION.md — generic layer is inherited automatically",
+    "Pre-check produces deterministic scores (not just facts) for at least 3 generic dimensions",
+    "Score report clearly labels each dimension as 'automated' or 'AI-judged'",
+    "Existing github-analytics challenge produces comparable scores under new framework (within +/- 5 points)",
+    "evaluate-run.sh assembles the judge prompt from generic + challenge-specific layers automatically",
+]
+validator_context = [
+    "evaluation/GENERIC.md",
+    "scripts/pre-check-generic.sh",
+    "scripts/pre-check.sh",
+    "scripts/evaluate-run.sh",
+    "challenges/github-analytics/EVALUATION.md",
+]
+
+[scope]
+in_scope = [
+    "Generic scoring dimensions: Code Hygiene, Complexity & Readability, Error Handling & Resilience, Structure & Modularity, Documentation & Observability",
+    "Challenge-specific scoring template and structure (60pts)",
+    "Split pre-check into generic + challenge-specific scripts",
+    "Restructured judge prompt assembly in evaluate-run.sh",
+    "Updated score report format with source attribution (automated vs AI-judged)",
+    "Migration of github-analytics to the new framework",
+    "Research spike on automated complexity metrics (radon, complexipy, ruff, shellcheck, sqlfluff)",
+    "Updated /new-challenge command to scaffold the new structure",
+    "Updated scoring skill and /score-run command",
+]
+out_of_scope = [
+    "Changing the 3x3 matrix structure (models x specs)",
+    "Changing the run scripts (run-single.sh, run-matrix.sh, setup-worktrees.sh)",
+    "Adding new models or spec variants",
+    "Web dashboard or visualization of scores",
+    "Cross-challenge comparison tooling (future mission)",
+]
+
+[context]
+related_docs = ["CLAUDE.md", "HOW_WE_WORK.md"]
+relevant_paths = [
+    "scripts/pre-check.sh",
+    "scripts/evaluate-run.sh",
+    "scripts/evaluate-matrix.sh",
+    "scripts/collect-results.sh",
+    "challenges/github-analytics/EVALUATION.md",
+    ".claude/skills/scoring.md",
+    ".claude/commands/new-challenge.md",
+    ".claude/commands/score-run.md",
+    "sessions/github_pipeline/2026-02-27/",
+]
+
+[notes]
+considerations = """
+The 100-point total is preserved: 40 generic + 60 challenge-specific. The generic \
+layer is grounded in ISO 25010 (Maintainability, Reliability) and SonarSource's \
+cognitive complexity research. The Maintainability Index was explicitly rejected as \
+impractical and not actionable.
+
+Automated tooling (ruff, radon, complexipy, shellcheck, sqlfluff) is installed \
+separately from the agent's venv. The pre-check script must gracefully degrade if \
+tools are unavailable, falling back to line-count heuristics.
+
+Key risk: the AI judge may score differently with the layered prompt vs. the old \
+monolithic prompt. Mitigation: re-score 2-3 existing runs with both approaches \
+before committing.
+
+Generic layer split: ~42% automated (17pts), ~58% LLM-judged (23pts).
+"""

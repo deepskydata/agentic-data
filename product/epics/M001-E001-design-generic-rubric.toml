@@ -1,0 +1,54 @@
+id = "M001-E001"
+parent = "M001"
+title = "Design generic scoring dimensions and rubric"
+status = "draft"
+created = 2026-03-03
+depends_on = []
+
+[outcome]
+description = """
+A complete generic rubric document (evaluation/GENERIC.md) defining 5 scoring \
+dimensions worth 40 points total, with scoring bands, examples, and a clear mapping \
+of which sub-scores are deterministic vs. AI-judged. Backed by a research spike \
+validating that chosen tooling works on actual agent output.
+"""
+job_story = """
+When designing a new challenge,
+I want a pre-existing generic rubric that covers universal code quality dimensions,
+so that I only need to write the domain-specific evaluation criteria.
+"""
+
+[testing]
+approach = "agent-judgment"
+criteria = [
+    "evaluation/GENERIC.md exists with 5 dimensions totaling 40 points",
+    "Each dimension has scoring bands (0 to max) with concrete criteria",
+    "A mapping table defines which sub-scores are deterministic vs. AI-judged",
+    "Research spike document validates tooling (radon, complexipy, ruff, shellcheck, sqlfluff) on sample agent output",
+    "Anti-patterns are documented with examples from actual runs",
+]
+validator_context = [
+    "evaluation/GENERIC.md",
+    "sessions/github_pipeline/2026-02-27/",
+]
+
+[context]
+relevant_paths = [
+    "challenges/github-analytics/EVALUATION.md",
+    "sessions/github_pipeline/2026-02-27/runs/",
+]
+
+[notes]
+considerations = """
+The 5 dimensions and their point allocations:
+1. Code Hygiene (10pts, fully automated) — lint violations, dead code, formatting
+2. Complexity & Readability (10pts, 6 auto + 4 LLM) — cognitive complexity, naming, organization
+3. Error Handling & Resilience (8pts, fully LLM) — fault tolerance, retries, graceful degradation
+4. Structure & Modularity (8pts, fully LLM) — separation of concerns, configuration, single responsibility
+5. Documentation & Observability (4pts, 1 auto + 3 LLM) — README, docstrings, logging
+
+Research spike should test tools against existing runs in sessions/github_pipeline/2026-02-27/ \
+to validate they produce meaningful signal. Key question: does cognitive complexity actually \
+discriminate between good and bad agent output?
+"""
+estimated_stories = 3

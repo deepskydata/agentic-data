@@ -1,0 +1,66 @@
+id = "M001-E001-S003"
+parent = "M001-E001"
+title = "Create challenge-specific EVALUATION.md template (60pts)"
+status = "draft"
+created = 2026-03-03
+depends_on = ["M001-E001-S002"]
+
+[outcome]
+description = """
+A template at evaluation/CHALLENGE-TEMPLATE.md showing challenge authors what a \
+60-point challenge-specific rubric looks like, with the 3 standard dimensions \
+(Domain Design, Domain Logic, Domain Practices) and guidance on how to fill them in.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "evaluation/CHALLENGE-TEMPLATE.md exists with 3 dimensions totaling 60 points: Domain Design (20), Domain Logic (30), Domain Practices (10)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Each dimension has placeholder scoring bands with instructions for the challenge author (e.g., 'Define what good grain choice means for your challenge')"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Template includes a header referencing evaluation/GENERIC.md ('This rubric covers the challenge-specific 60 points. The generic 40 points are scored separately.')"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Domain Logic section shows how to structure sub-metrics (as the github-analytics challenge does with cohort, rolling windows, bus factor, etc.)"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Template includes a combined scoring sheet showing both generic (40) and challenge-specific (60) sections together"
+
+[context]
+relevant_paths = [
+    "evaluation/GENERIC.md",
+    "challenges/github-analytics/EVALUATION.md",
+]
+
+[handoff]
+implementation_hints = """
+This template serves two purposes:
+1. Guide for /new-challenge scaffolding (E005 will wire it up)
+2. Reference for challenge authors writing their EVALUATION.md
+
+The template should make it obvious that:
+- Generic dimensions are NOT repeated in the challenge EVALUATION.md
+- Challenge authors only write the domain-specific rubric
+- The combined score sheet at the bottom shows how generic + challenge = 100
+
+Use the github-analytics EVALUATION.md as a concrete example of what the filled-in \
+version looks like. The template should be abstract enough for any data engineering \
+challenge while showing the expected depth.
+
+Also include guidance on when to add challenge-specific deterministic checks \
+(in challenges/{name}/pre-check.sh) — e.g., DuckDB table inspection, pattern \
+matching for domain concepts.
+"""
+reference_files = [
+    "challenges/github-analytics/EVALUATION.md",
+    "evaluation/GENERIC.md",
+]
