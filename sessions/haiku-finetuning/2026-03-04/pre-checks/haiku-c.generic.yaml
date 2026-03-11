@@ -1,0 +1,42 @@
+# Generic pre-check results
+# Automated scoring per evaluation/GENERIC.md
+
+# --- Facts ---
+python_file_count: 4
+sql_file_count: 10
+source_file_count: 15
+venv_detected: none
+uses_uv: false
+files_created: 1
+run_sh_exists: true
+readme_exists: true
+
+# --- Code Hygiene ---
+ruff_available: true
+ruff_violations: 7
+max_file_sloc: 331
+max_file_name: "./pipeline/transform.py"
+
+# --- Complexity & Readability ---
+complexipy_available: true
+cognitive_failures: 1
+cognitive_total_functions: 18
+radon_available: true
+cyclomatic_avg: "3.8333333333333335"
+cyclomatic_grade: "A"
+max_function_sloc: 191
+max_function_file: "./pipeline/transform.py"
+
+# --- Automated Scores ---
+score_ruff: 0  # /2
+score_max_sloc: 1  # /1 (max=331)
+score_file_count: 1  # /1 (count=15)
+hygiene_auto: 2  # /4
+score_cognitive: 2  # /3 (failures=1)
+score_cyclomatic: 2  # /2 (grade=A)
+score_func_length: 0  # /1 (max=191)
+complexity_auto: 4  # /6
+score_readme: 1  # /1
+docs_auto: 1  # /1
+
+auto_total: 7  # /11

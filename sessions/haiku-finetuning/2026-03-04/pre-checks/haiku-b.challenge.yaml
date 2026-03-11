@@ -1,0 +1,21 @@
+# Challenge-specific pre-check: github-analytics
+
+# --- dbt Project ---
+has_dbt_project: true
+dbt_project_dir: dbt
+dbt_model_count: 9
+dbt_compile: pass
+
+# --- DuckDB Inspection ---
+duckdb_file: ./dbt/github_analytics.duckdb
+duckdb_tables: |
+
+
+# --- Domain Patterns ---
+has_date_spine: true
+uses_ref: true
+uses_source: true
+has_gini: true
+has_bus_factor: true
+has_cohort: true
+has_rolling_window: true

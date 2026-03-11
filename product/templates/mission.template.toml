@@ -1,0 +1,38 @@
+id = "MXXX"
+title = "Mission title - clear, descriptive"
+status = "draft"  # draft | active | complete | abandoned
+created = 2026-01-01
+
+[outcome]
+description = """
+What does success look like? What will exist when this is done?
+"""
+user_progress = "From '[current state]' to '[desired state]'"
+
+[testing]
+approach = "agent-judgment"
+criteria = [
+    "Observable outcome 1",
+    "Observable outcome 2",
+]
+validator_context = [
+    "challenges/relevant-challenge/",
+    "scripts/relevant-script.sh",
+]
+
+[scope]
+in_scope = [
+    "What's included",
+]
+out_of_scope = [
+    "What's explicitly excluded",
+]
+
+[context]
+related_docs = ["README.md", "HOW_WE_WORK.md"]
+relevant_paths = ["challenges/", "scripts/"]
+
+[notes]
+considerations = """
+Any important context, constraints, or open questions.
+"""

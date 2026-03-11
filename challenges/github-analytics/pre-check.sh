@@ -58,12 +58,16 @@ if [[ -n "$DBT_DIR" ]]; then
   out "has_dbt_project: true"
   out "dbt_project_dir: ${DBT_DIR}"
 
-  MODEL_COUNT=$(find "${DBT_DIR}/models" -name '*.sql' 2>/dev/null | wc -l | tr -d ' ')
+  if [[ -d "${DBT_DIR}/models" ]]; then
+    MODEL_COUNT=$(find "${DBT_DIR}/models" -name '*.sql' 2>/dev/null | wc -l | tr -d ' ')
+  else
+    MODEL_COUNT=0
+  fi
   out "dbt_model_count: ${MODEL_COUNT}"
 
-  # Try dbt compile
+  # Try dbt compile (with timeout — can hang on broken projects)
   if command -v dbt &>/dev/null; then
-    if (cd "$DBT_DIR" && dbt compile --quiet > /dev/null 2>&1); then
+    if (cd "$DBT_DIR" && timeout 30 dbt compile --quiet > /dev/null 2>&1); then
       out "dbt_compile: pass"
     else
       out "dbt_compile: fail"

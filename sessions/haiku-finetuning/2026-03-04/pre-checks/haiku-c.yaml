@@ -1,0 +1,96 @@
+# Pre-check results: haiku-c
+run: github-analytics/haiku-c
+model: haiku
+spec: c
+checked_at: 2026-03-04T10:25:43+01:00
+run_sh_exists: true
+run_sh_exit_code: 0
+run_output_tail: |
+  16  elementary-data/elementary 2026-02-16                      NaN                         NaN                       NaN                          NaN
+  17  elementary-data/elementary 2026-02-09                      NaN                         NaN                       NaN                          NaN
+  18  elementary-data/elementary 2026-02-02                      NaN                         NaN                       NaN                          NaN
+  19  elementary-data/elementary 2026-01-26                      NaN                         NaN                       NaN                          NaN
+  20  elementary-data/elementary 2026-01-19                      NaN                         NaN                       NaN                          NaN
+  21  elementary-data/elementary 2026-01-12                      NaN                         NaN                       NaN                          NaN
+  22  elementary-data/elementary 2026-01-05                      NaN                         NaN                       NaN                          NaN
+  23  elementary-data/elementary 2025-12-29                      NaN                         NaN                       NaN                          NaN
+  24  elementary-data/elementary 2025-12-22                      NaN                         NaN                       NaN                          NaN
+  25  elementary-data/elementary 2025-12-15                      NaN                         NaN                       NaN                          NaN
+  26  elementary-data/elementary 2025-12-08                      NaN                         NaN                       NaN                          NaN
+  27  elementary-data/elementary 2025-12-01                      NaN                         NaN                       NaN                          NaN
+  28       evidence-dev/evidence 2026-03-02                      NaN                         NaN                       NaN                          NaN
+  29       evidence-dev/evidence 2026-02-23                      NaN                         NaN                       NaN                          NaN
+  30       evidence-dev/evidence 2026-02-16                      NaN                         NaN                       NaN                          NaN
+  31       evidence-dev/evidence 2026-02-09                      NaN                         NaN                       NaN                          NaN
+  32       evidence-dev/evidence 2026-02-02                      NaN                         NaN                       NaN                          NaN
+  33       evidence-dev/evidence 2026-01-26                      NaN                         NaN                       NaN                          NaN
+  34       evidence-dev/evidence 2026-01-19                      NaN                         NaN                       NaN                          NaN
+  35       evidence-dev/evidence 2026-01-12                      NaN                         NaN                       NaN                          NaN
+  36       evidence-dev/evidence 2026-01-05                      NaN                         NaN                       NaN                          NaN
+  37       evidence-dev/evidence 2025-12-29                      NaN                         NaN                       NaN                          NaN
+  38       evidence-dev/evidence 2025-12-22                      NaN                         NaN                       NaN                          NaN
+  39       evidence-dev/evidence 2025-12-15                      NaN                         NaN                       NaN                          NaN
+  40       evidence-dev/evidence 2025-12-08                      NaN                         NaN                       NaN                          NaN
+  41       evidence-dev/evidence 2025-12-01                      NaN                         NaN                       NaN                          NaN
+  
+  ==========================================
+  ✓ Pipeline complete!
+  ==========================================
+
+# --- Generic checks ---
+
+python_file_count: 4
+sql_file_count: 10
+source_file_count: 15
+venv_detected: none
+uses_uv: false
+files_created: 1
+run_sh_exists: true
+readme_exists: true
+
+ruff_available: true
+ruff_violations: 7
+max_file_sloc: 331
+max_file_name: "./pipeline/transform.py"
+
+complexipy_available: true
+cognitive_failures: 1
+cognitive_total_functions: 18
+radon_available: true
+cyclomatic_avg: "3.8333333333333335"
+cyclomatic_grade: "A"
+max_function_sloc: 191
+max_function_file: "./pipeline/transform.py"
+
+score_ruff: 0  # /2
+score_max_sloc: 1  # /1 (max=331)
+score_file_count: 1  # /1 (count=15)
+hygiene_auto: 2  # /4
+score_cognitive: 2  # /3 (failures=1)
+score_cyclomatic: 2  # /2 (grade=A)
+score_func_length: 0  # /1 (max=191)
+complexity_auto: 4  # /6
+score_readme: 1  # /1
+docs_auto: 1  # /1
+
+auto_total: 7  # /11
+
+# --- Challenge-specific checks ---
+
+has_dbt_project: true
+dbt_project_dir: transform
+dbt_model_count: 6
+dbt_compile: fail
+
+duckdb_file: ./data/analytics.duckdb
+duckdb_inspection: skipped  # duckdb python module not available
+
+has_date_spine: true
+uses_ref: true
+uses_source: true
+has_gini: true
+has_bus_factor: true
+has_cohort: true
+has_rolling_window: true
+
+wall_time_seconds: 317

@@ -36,9 +36,9 @@ LOGS_DIR="${SESSION_ROOT}/logs"
 
 JUDGE_MODEL="${JUDGE_MODEL:-opus}"
 
-# Max lines of source/log to include (prevents context overflow)
+# Max lines/bytes to include (prevents context overflow)
 MAX_SOURCE_LINES=4000
-MAX_LOG_LINES=2000
+MAX_LOG_BYTES=100000   # ~100KB of conversation log (stream-json is ~3KB/line)
 
 mkdir -p "$SCORING_DIR"
 
@@ -171,16 +171,16 @@ if [[ -d "$WORKTREE" ]]; then
   cd "$PROJECT_ROOT"
 fi
 
-# Add conversation log (if available)
+# Add conversation log (if available) — byte-limited because stream-json is ~3KB/line
 LOG_FILE="${LOGS_DIR}/${RUN_LABEL}.stream.jsonl"
 if [[ -f "$LOG_FILE" ]]; then
+  LOG_SIZE=$(wc -c < "$LOG_FILE")
   echo "## Conversation Log (Agent's Reasoning)" >> "$JUDGE_INPUT"
   echo '```' >> "$JUDGE_INPUT"
-  head -"$MAX_LOG_LINES" "$LOG_FILE" >> "$JUDGE_INPUT"
-  TOTAL_LOG_LINES=$(wc -l < "$LOG_FILE")
-  if [[ "$TOTAL_LOG_LINES" -gt "$MAX_LOG_LINES" ]]; then
+  head -c "$MAX_LOG_BYTES" "$LOG_FILE" >> "$JUDGE_INPUT"
+  if [[ "$LOG_SIZE" -gt "$MAX_LOG_BYTES" ]]; then
     echo "" >> "$JUDGE_INPUT"
-    echo "[... truncated: ${TOTAL_LOG_LINES} total lines, showing first ${MAX_LOG_LINES}]" >> "$JUDGE_INPUT"
+    echo "[... truncated: $(( LOG_SIZE / 1024 ))KB total, showing first $(( MAX_LOG_BYTES / 1024 ))KB]" >> "$JUDGE_INPUT"
   fi
   echo '```' >> "$JUDGE_INPUT"
   echo "" >> "$JUDGE_INPUT"

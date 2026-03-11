@@ -1,0 +1,31 @@
+id = "MXXX-EXXX-SXXX"
+parent = "MXXX-EXXX"
+title = "Story title - specific implementable unit"
+status = "draft"  # draft | ready | in-progress | complete | abandoned
+created = 2026-01-01
+depends_on = []
+
+[outcome]
+description = """
+One clear sentence describing what this story delivers.
+"""
+
+[acceptance_criteria]
+executable = true
+
+[[acceptance_criteria.criteria]]
+test = "unit"  # unit | integration | e2e | manual
+description = "Specific testable behavior 1"
+
+[[acceptance_criteria.criteria]]
+test = "manual"
+description = "Specific testable behavior 2"
+
+[context]
+relevant_paths = ["relevant/file.py"]
+
+[handoff]
+implementation_hints = """
+Any guidance for the implementer.
+"""
+reference_files = []

@@ -153,6 +153,7 @@ The agent always sees its spec as `SPEC.md` — it doesn't know which variant it
 | `/new-challenge` | Scaffold a new challenge with specs, rubric, and seed |
 | `/score-run` | Score a completed run using the evaluation rubric |
 | `/write-findings` | Analyze results and write a FINDING-*.md document |
+| `/lab-report` | Write a shareable lab report summarizing an experiment session |
 | `/plan-content` | Plan video/blog/newsletter content from experiment results |
 | `/retro` | Retrospective on the experiment — what worked, what to improve |
 

@@ -1,0 +1,20 @@
+# Challenge-specific pre-check: github-analytics
+
+# --- dbt Project ---
+has_dbt_project: true
+dbt_project_dir: transform
+dbt_model_count: 6
+dbt_compile: fail
+
+# --- DuckDB Inspection ---
+duckdb_file: ./data/analytics.duckdb
+duckdb_inspection: skipped  # duckdb python module not available
+
+# --- Domain Patterns ---
+has_date_spine: true
+uses_ref: true
+uses_source: true
+has_gini: true
+has_bus_factor: true
+has_cohort: true
+has_rolling_window: true

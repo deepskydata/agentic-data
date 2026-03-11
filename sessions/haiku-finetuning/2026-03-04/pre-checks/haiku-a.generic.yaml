@@ -1,0 +1,42 @@
+# Generic pre-check results
+# Automated scoring per evaluation/GENERIC.md
+
+# --- Facts ---
+python_file_count: 1
+sql_file_count: 1
+source_file_count: 3
+venv_detected: .venv
+uses_uv: true
+files_created: 1
+run_sh_exists: true
+readme_exists: true
+
+# --- Code Hygiene ---
+ruff_available: true
+ruff_violations: 11
+max_file_sloc: 798
+max_file_name: "./analytics.py"
+
+# --- Complexity & Readability ---
+complexipy_available: true
+cognitive_failures: 2
+cognitive_total_functions: 13
+radon_available: true
+cyclomatic_avg: "6.857142857142857"
+cyclomatic_grade: "B"
+max_function_sloc: 234
+max_function_file: "./analytics.py"
+
+# --- Automated Scores ---
+score_ruff: 0  # /2
+score_max_sloc: 0  # /1 (max=798)
+score_file_count: 1  # /1 (count=3)
+hygiene_auto: 1  # /4
+score_cognitive: 2  # /3 (failures=2)
+score_cyclomatic: 1  # /2 (grade=B)
+score_func_length: 0  # /1 (max=234)
+complexity_auto: 3  # /6
+score_readme: 1  # /1
+docs_auto: 1  # /1
+
+auto_total: 5  # /11

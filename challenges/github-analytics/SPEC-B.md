@@ -22,7 +22,11 @@ This should be a proper data pipeline, not a single script:
 - **Storage** should go through an embedded analytical database. We need to run complex window functions and aggregations efficiently.
 - **Transformation** should be SQL-based, using a framework that provides dependency management between models, built-in testing, and lineage tracking. Raw SQL files in a directory are not enough — we want a proper transformation layer where models reference each other declaratively.
 
-Separate extraction from transformation. They are different concerns with different failure modes.
+Separate extraction from transformation. They are different concerns with different failure modes. Transient failures should not crash the pipeline — network calls should retry with backoff.
+
+## Data Modeling Principle
+
+Null means unknown. Zero means nothing happened. Your output must never confuse the two. Every day in the date range must have a row for every entity, even if nothing happened. Define the grain of each output table before writing any transformation logic.
 
 ## Metrics We Want to Report
 
@@ -47,4 +51,6 @@ Based on the metrics, write a short recommendation for each repository: can it b
 - Everything runs locally, no external services beyond the GitHub API
 - Full refresh is fine, no need for incremental loading
 - Keep it simple — no dashboards, no Docker, no orchestration
+- No function should do more than one thing. If you can name three things a function does, it's three functions
+- Database connections, file handles, and HTTP sessions must use context managers. Never rely on scope exit for cleanup
 - Use `uv` for dependency and environment management

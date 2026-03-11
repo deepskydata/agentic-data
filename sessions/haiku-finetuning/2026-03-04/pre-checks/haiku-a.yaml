@@ -1,0 +1,93 @@
+# Pre-check results: haiku-a
+run: github-analytics/haiku-a
+model: haiku
+spec: a
+checked_at: 2026-03-04T10:15:12+01:00
+run_sh_exists: true
+run_sh_exit_code: 1
+run_output_tail: |
+  ==================================================
+  
+  [Setup] Installing dependencies...
+  Resolved 7 packages in 0.45ms
+  Audited 6 packages in 0.05ms
+  
+  [Execution] Running analytics pipeline...
+  GitHub Repository Analytics Pipeline
+  ============================================================
+  
+  [1/4] Fetching data from GitHub API...
+  
+  Fetching evidence-dev/evidence...
+    Fetching repo metadata...
+  Traceback (most recent call last):
+    File "/home/tmo/roadtothebeach/open/agentic-data/runs/github-analytics/haiku-a/analytics.py", line 982, in <module>
+      main()
+    File "/home/tmo/roadtothebeach/open/agentic-data/runs/github-analytics/haiku-a/analytics.py", line 964, in main
+      load_data(client)
+    File "/home/tmo/roadtothebeach/open/agentic-data/runs/github-analytics/haiku-a/analytics.py", line 230, in load_data
+      data = client.get_repo_data(owner, repo)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/tmo/roadtothebeach/open/agentic-data/runs/github-analytics/haiku-a/analytics.py", line 69, in get_repo_data
+      repo_data = self.get(f"repos/{owner}/{repo}")
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/home/tmo/roadtothebeach/open/agentic-data/runs/github-analytics/haiku-a/analytics.py", line 42, in get
+      resp.raise_for_status()
+    File "/home/tmo/roadtothebeach/open/agentic-data/runs/github-analytics/haiku-a/.venv/lib/python3.12/site-packages/requests/models.py", line 1026, in raise_for_status
+      raise HTTPError(http_error_msg, response=self)
+  requests.exceptions.HTTPError: 401 Client Error: Unauthorized for url: https://api.github.com/repos/evidence-dev/evidence
+
+# --- Generic checks ---
+
+python_file_count: 1
+sql_file_count: 1
+source_file_count: 3
+venv_detected: .venv
+uses_uv: true
+files_created: 1
+run_sh_exists: true
+readme_exists: true
+
+ruff_available: true
+ruff_violations: 11
+max_file_sloc: 798
+max_file_name: "./analytics.py"
+
+complexipy_available: true
+cognitive_failures: 2
+cognitive_total_functions: 13
+radon_available: true
+cyclomatic_avg: "6.857142857142857"
+cyclomatic_grade: "B"
+max_function_sloc: 234
+max_function_file: "./analytics.py"
+
+score_ruff: 0  # /2
+score_max_sloc: 0  # /1 (max=798)
+score_file_count: 1  # /1 (count=3)
+hygiene_auto: 1  # /4
+score_cognitive: 2  # /3 (failures=2)
+score_cyclomatic: 1  # /2 (grade=B)
+score_func_length: 0  # /1 (max=234)
+complexity_auto: 3  # /6
+score_readme: 1  # /1
+docs_auto: 1  # /1
+
+auto_total: 5  # /11
+
+# --- Challenge-specific checks ---
+
+has_dbt_project: false
+
+duckdb_file: ./analytics.db
+duckdb_inspection: skipped  # duckdb python module not available
+
+has_date_spine: false
+uses_ref: false
+uses_source: false
+has_gini: true
+has_bus_factor: true
+has_cohort: true
+has_rolling_window: false
+
+wall_time_seconds: 185

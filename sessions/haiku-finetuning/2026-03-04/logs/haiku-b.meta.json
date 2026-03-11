@@ -1,0 +1,10 @@
+{
+  "challenge": "github-analytics",
+  "model": "haiku",
+  "spec": "b",
+  "prompt": "Read SPEC.md and build the complete solution. Run it to verify it works.",
+  "max_budget_usd": 5.00,
+  "wall_time_seconds": 525,
+  "started_at": "2026-03-04T17:37:36+01:00",
+  "finished_at": "2026-03-04T17:46:21+01:00"
+}
